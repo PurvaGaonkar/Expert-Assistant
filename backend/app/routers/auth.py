@@ -33,7 +33,7 @@ def _set_session_cookie(response: Response, token: str) -> None:
 def _serialize_user(doc: dict) -> UserOut:
     return UserOut(
         id=str(doc["_id"]),
-        name=doc["name"],
+        full_name=doc.get("full_name") or doc.get("name", ""),
         email=doc["email"],
         created_at=doc["created_at"],
     )
@@ -45,7 +45,7 @@ async def register(payload: UserRegister, response: Response):
     email = payload.email.strip().lower()
     now = datetime.now(timezone.utc)
     doc = {
-        "name": payload.name.strip(),
+        "full_name": payload.full_name.strip(),
         "email": email,
         "password_hash": hash_password(payload.password),
         "created_at": now,
@@ -97,7 +97,7 @@ async def logout(response: Response):
 async def get_me(current_user: dict = Depends(get_current_user)):
     return UserOut(
         id=current_user["id"],
-        name=current_user["name"],
+        full_name=current_user["full_name"],
         email=current_user["email"],
         created_at=current_user["created_at"],
     )

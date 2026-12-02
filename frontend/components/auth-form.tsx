@@ -70,7 +70,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     try {
       const endpoint = isRegister ? "/api/auth/register" : "/api/auth/login";
       const payload = isRegister
-        ? { name: trimmedName, email: trimmedEmail, password }
+        ? { full_name: trimmedName, email: trimmedEmail, password }
         : { email: trimmedEmail, password };
 
       const user = await apiFetch<User>(endpoint, {

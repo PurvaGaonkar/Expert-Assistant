@@ -32,7 +32,7 @@ export interface CalendarEvent {
 
 export interface User {
   id: string;
-  name: string;
+  full_name: string;
   email: string;
   created_at?: string;
 }
@@ -42,4 +42,14 @@ export interface WorkspacePreferences {
   compact_mode: boolean;
   default_task_priority: TaskPriority;
   daily_digest_enabled: boolean;
+}
+
+export interface WorkspaceDocument {
+  id: string;
+  filename: string;
+  content_type: string;
+  size_bytes: number;
+  status: "uploaded" | "indexed";
+  owner_id: string;
+  created_at: string;
 }

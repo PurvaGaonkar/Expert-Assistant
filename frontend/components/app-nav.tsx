@@ -76,7 +76,7 @@ export function AppNav() {
               <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-foreground">
                 <UserIcon className="size-3.5 text-primary" aria-hidden="true" />
                 <span className="max-w-[140px] truncate">
-                  {user.name || user.email}
+                  {user.full_name || user.email}
                 </span>
               </span>
               <Button

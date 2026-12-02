@@ -60,6 +60,6 @@ async def get_current_user(request: Request) -> dict:
     return {
         "id": str(user["_id"]),
         "email": user.get("email", ""),
-        "name": user.get("name", ""),
+        "full_name": user.get("full_name") or user.get("name", ""),
         "created_at": user.get("created_at"),
     }

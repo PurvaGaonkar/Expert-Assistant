@@ -15,6 +15,13 @@ mongo = MongoManager()
 async def ensure_indexes(db: AsyncDatabase) -> None:
     """Create required MongoDB indexes idempotently at startup."""
     await db["users"].create_index("email", unique=True)
+    await db["tasks"].create_index("owner_id")
+    await db["notes"].create_index("owner_id")
+    await db["events"].create_index("owner_id")
+    await db["categories"].create_index("owner_id")
+    await db["preferences"].create_index("owner_id", unique=True)
+    await db["conversations"].create_index("owner_id")
+    await db["documents"].create_index("owner_id")
 
 
 async def connect_to_mongo() -> None:
