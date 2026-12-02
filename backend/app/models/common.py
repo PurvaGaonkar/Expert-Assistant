@@ -1,5 +1,3 @@
-from typing import Any
-
 from bson import ObjectId
 from fastapi import HTTPException, status
 
@@ -12,12 +10,3 @@ def parse_object_id(raw_id: str) -> ObjectId:
             detail="Invalid resource ID format.",
         )
     return ObjectId(raw_id)
-
-
-def serialize_doc(document: dict[str, Any]) -> dict[str, Any]:
-    """Convert a MongoDB document's _id field into a string id."""
-    serialized = dict(document)
-    object_id = serialized.pop("_id", None)
-    if object_id is not None:
-        serialized["id"] = str(object_id)
-    return serialized

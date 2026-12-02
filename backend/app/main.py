@@ -3,40 +3,39 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import settings
-from app.database import close_mongo_connection, connect_to_mongo
-from app.routes import events, notes, preferences, tasks
+from app.core.config import settings
+from app.db.mongo import close_mongo_connection, connect_to_mongo, mongo
+from app.routers import auth, documents, events, notes, preferences, tasks
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI):
+async def lifespan(_: FastAPI):
     await connect_to_mongo()
-    try:
-        yield
-    finally:
-        await close_mongo_connection()
+    yield
+    await close_mongo_connection()
 
 
-app = FastAPI(
-    title="Expert Assistant API",
-    version="0.1.0",
-    lifespan=lifespan,
-)
+app = FastAPI(title=settings.APP_NAME, version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_origin],
+    allow_origins=[settings.FRONTEND_ORIGIN],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
+app.include_router(auth.router)
 app.include_router(tasks.router)
 app.include_router(notes.router)
 app.include_router(events.router)
 app.include_router(preferences.router)
+app.include_router(documents.router)
 
 
-@app.get("/health", tags=["health"])
-async def health_check() -> dict[str, str]:
-    return {"status": "ok"}
+@app.get("/api/health", tags=["Health"])
+async def health_check():
+    if mongo.client is None:
+        raise RuntimeError("Database connection is not initialized.")
+    await mongo.client.admin.command("ping")
+    return {"status": "ok", "database": "connected"}

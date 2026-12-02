@@ -7,10 +7,16 @@ import {
   CheckSquare,
   FileText,
   LayoutDashboard,
+  LogIn,
+  LogOut,
   MessageSquare,
   Settings,
   Sparkles,
+  User as UserIcon,
+  UserPlus,
 } from "lucide-react";
+import { useAuth } from "@/components/auth-provider";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -24,6 +30,7 @@ const NAV_ITEMS = [
 
 export function AppNav() {
   const pathname = usePathname();
+  const { user, isCheckingAuth, logout } = useAuth();
 
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
@@ -62,6 +69,49 @@ export function AppNav() {
             );
           })}
         </nav>
+
+        <div className="flex items-center gap-2">
+          {isCheckingAuth ? null : user ? (
+            <>
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-foreground">
+                <UserIcon className="size-3.5 text-primary" aria-hidden="true" />
+                <span className="max-w-[140px] truncate">
+                  {user.name || user.email}
+                </span>
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void logout()}
+              >
+                <LogOut className="size-3.5" aria-hidden="true" />
+                <span>Sign out</span>
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                nativeButton={false}
+                render={<Link href="/login" />}
+              >
+                <LogIn className="size-3.5" aria-hidden="true" />
+                <span>Sign in</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={<Link href="/register" />}
+              >
+                <UserPlus className="size-3.5" aria-hidden="true" />
+                <span>Sign up</span>
+              </Button>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

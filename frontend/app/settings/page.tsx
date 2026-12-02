@@ -28,8 +28,27 @@ const DEFAULT_PREFERENCES: WorkspacePreferences = {
   theme: "system",
   compact_mode: false,
   default_task_priority: "medium",
-  daily_digest: false,
+  daily_digest_enabled: true,
 };
+
+function normalizePreferences(
+  data?: Partial<WorkspacePreferences> | null,
+  fallback: WorkspacePreferences = DEFAULT_PREFERENCES
+): WorkspacePreferences {
+  return {
+    theme: data?.theme ?? fallback.theme,
+    compact_mode:
+      data?.compact_mode !== undefined
+        ? Boolean(data.compact_mode)
+        : fallback.compact_mode,
+    default_task_priority:
+      data?.default_task_priority ?? fallback.default_task_priority,
+    daily_digest_enabled:
+      data?.daily_digest_enabled !== undefined
+        ? Boolean(data.daily_digest_enabled)
+        : fallback.daily_digest_enabled,
+  };
+}
 
 const THEME_OPTIONS: {
   value: WorkspacePreferences["theme"];
@@ -78,14 +97,7 @@ export default function SettingsPage() {
     apiFetch<WorkspacePreferences>("/api/preferences")
       .then((data) => {
         if (!cancelled && data) {
-          const normalized: WorkspacePreferences = {
-            theme: data.theme ?? DEFAULT_PREFERENCES.theme,
-            compact_mode: Boolean(data.compact_mode),
-            default_task_priority:
-              data.default_task_priority ??
-              DEFAULT_PREFERENCES.default_task_priority,
-            daily_digest: Boolean(data.daily_digest),
-          };
+          const normalized = normalizePreferences(data);
           setFormState(normalized);
           setSavedPreferences(normalized);
           applyDocumentTheme(normalized.theme);
@@ -117,14 +129,7 @@ export default function SettingsPage() {
     try {
       const data = await apiFetch<WorkspacePreferences>("/api/preferences");
       if (data) {
-        const normalized: WorkspacePreferences = {
-          theme: data.theme ?? DEFAULT_PREFERENCES.theme,
-          compact_mode: Boolean(data.compact_mode),
-          default_task_priority:
-            data.default_task_priority ??
-            DEFAULT_PREFERENCES.default_task_priority,
-          daily_digest: Boolean(data.daily_digest),
-        };
+        const normalized = normalizePreferences(data);
         setFormState(normalized);
         setSavedPreferences(normalized);
         applyDocumentTheme(normalized.theme);
@@ -152,19 +157,7 @@ export default function SettingsPage() {
         body: JSON.stringify(formState),
       });
 
-      const synced: WorkspacePreferences = {
-        theme: updated?.theme ?? formState.theme,
-        compact_mode:
-          updated?.compact_mode !== undefined
-            ? Boolean(updated.compact_mode)
-            : formState.compact_mode,
-        default_task_priority:
-          updated?.default_task_priority ?? formState.default_task_priority,
-        daily_digest:
-          updated?.daily_digest !== undefined
-            ? Boolean(updated.daily_digest)
-            : formState.daily_digest,
-      };
+      const synced = normalizePreferences(updated, formState);
 
       setFormState(synced);
       setSavedPreferences(synced);
@@ -354,12 +347,12 @@ export default function SettingsPage() {
                   </div>
                   <input
                     type="checkbox"
-                    checked={formState.daily_digest}
+                    checked={formState.daily_digest_enabled}
                     disabled={isSaving}
                     onChange={(e) => {
                       setFormState((prev) => ({
                         ...prev,
-                        daily_digest: e.target.checked,
+                        daily_digest_enabled: e.target.checked,
                       }));
                       setSuccessMessage(null);
                     }}
@@ -371,7 +364,7 @@ export default function SettingsPage() {
               <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                 <p className="text-xs text-muted-foreground">
                   {savedPreferences
-                    ? `Saved: ${savedPreferences.theme} theme · ${savedPreferences.default_task_priority} priority · compact ${savedPreferences.compact_mode ? "on" : "off"} · digest ${savedPreferences.daily_digest ? "on" : "off"}`
+                    ? `Saved: ${savedPreferences.theme} theme · ${savedPreferences.default_task_priority} priority · compact ${savedPreferences.compact_mode ? "on" : "off"} · digest ${savedPreferences.daily_digest_enabled ? "on" : "off"}`
                     : "No saved server preferences loaded yet."}
                 </p>
 

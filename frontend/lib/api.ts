@@ -30,6 +30,7 @@ export async function apiFetch<T>(
   try {
     response = await fetch(url, {
       ...init,
+      credentials: init.credentials ?? "include",
       headers,
     });
   } catch {

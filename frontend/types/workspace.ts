@@ -30,9 +30,16 @@ export interface CalendarEvent {
   location?: string;
 }
 
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  created_at?: string;
+}
+
 export interface WorkspacePreferences {
   theme: "light" | "dark" | "system";
   compact_mode: boolean;
   default_task_priority: TaskPriority;
-  daily_digest: boolean;
+  daily_digest_enabled: boolean;
 }
